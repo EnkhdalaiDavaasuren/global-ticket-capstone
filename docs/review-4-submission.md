@@ -10,7 +10,7 @@ December 2, 2026 (Asia/Chita) · `global-ticket-capstone` · `feature/v1.1-group
 | Browser and D1 inventory | Chrome and D1 agreed on 100 → 97 → 100. HTTP 409 left the two-seat fixture unchanged. [Browser report](browser-test-report.md#v11-session-3-browser-acceptance) |
 | D1 migration and backward compatibility | Both migrations applied locally. The earlier upgrade rehearsal verified that an active v1.0 row remained active with one seat and could be cancelled. [Lab 2 upgrade rehearsal](../evidence/tests/lab-2-v1.1-local.md) |
 | Feature PR and CI | [PR #1](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/pull/1) and its [checks](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/pull/1/checks) |
-| Controlled CI failure and correction | [Draft PR #2](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/pull/2) and [failure analysis](../wiki/ci-cd-lessons.md) |
+| Controlled CI failure and correction | [Closed experiment PR #2](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/pull/2) and [failure analysis](ci-failure-report.md) |
 | Traceability and Wiki | [Traceability matrix](traceability-matrix.md), [testing lessons](../wiki/testing-lessons.md), [CI lessons](../wiki/ci-cd-lessons.md) |
 | Human code review | Pending on PR #1. GitHub branch protection requires one approving review and a successful `ci` check. |
 
