@@ -34,7 +34,9 @@ describe('v1.1 Worker + local D1/KV integration', () => {
   });
   it('enforces invalid input, unknown events and sold-out response', async () => {
     const id = await newTestEvent(1);
-    expect((await api('/api/reservations', reservation(id, 6))).status).toBe(400);
+    for (const count of [0, 6, 2.5]) {
+      expect((await api('/api/reservations', reservation(id, count))).status).toBe(400);
+    }
     expect((await api('/api/reservations', reservation(id, 3))).status).toBe(409);
     expect((await api(`/api/events/${id}`)).body.remainingSeats).toBe(1);
     expect((await api('/api/reservations', reservation('nonexistent'))).status).toBe(404);

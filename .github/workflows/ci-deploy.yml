@@ -23,12 +23,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
-      # With an instructor-generated lockfile this uses npm ci.
-      # If absent, initial bootstrap uses npm install; commit the resulting lockfile before release.
-      - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
       - run: npm run typecheck
       - run: npm run build
       - run: npm run test:unit
