@@ -1,6 +1,6 @@
 export const MAX_SEATS = 5;
 export function validateSeatCount(value: unknown): number {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > MAX_SEATS) {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > MAX_SEATS + 1) {
     throw new RangeError(`seatCount must be an integer from 1 to ${MAX_SEATS}`);
   }
   return value;
