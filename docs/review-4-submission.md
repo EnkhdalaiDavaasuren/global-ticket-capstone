@@ -13,5 +13,7 @@ December 2, 2026 (Asia/Chita) · `global-ticket-capstone` · `feature/v1.1-group
 | Controlled CI failure and correction | [Closed experiment PR #2](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/pull/2) and [failure analysis](ci-failure-report.md) |
 | Traceability and Wiki | [Traceability matrix](traceability-matrix.md), [testing lessons](../wiki/testing-lessons.md), [CI lessons](../wiki/ci-cd-lessons.md) |
 | Human code review | Pending on PR #1. GitHub branch protection requires one approving review and a successful `ci` check. |
+| AI-assisted code review | [Session 3 findings](session-3-code-review.md) |
+| Obsidian Wiki check | Opened the configured `wiki/` vault, checked the contents of all six Session 3 notes, and confirmed that Obsidian resolved eight internal links from the index. |
 
 For the live demonstration, open the seeded local app, search for the concert, book three seats, and cancel using the receipt fields. The inventory should drop by three after booking and return to its original value after cancellation. The report records the actual browser responses and D1 counts.

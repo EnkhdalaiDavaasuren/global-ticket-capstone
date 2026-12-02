@@ -53,3 +53,15 @@ December 2, 2026 (Asia/Chita) · `feature/v1.1-group-reservation` · Headless Ch
 | Mobile and keyboard | A 390 px viewport had no horizontal overflow, and Tab moved focus to a control. |
 
 [Redacted mobile screenshot](../evidence/browser/lab-3-mobile.png) captured after the browser checks and clearing the email and receipt fields. [Automated test and migration evidence](../evidence/tests/lab-3-v1.1-local.md) covers repeat cancellation and both migrations.
+
+### Step 9.9 reservation simulation
+
+The attached PDF presented the simulation as a static illustration. I recreated its inventory rules in an in-memory Node model and ran the same five assertions against the isolated local Worker and D1 using synthetic events. The model and API agreed in every case.
+
+| Scenario | Observed result |
+| --- | --- |
+| Book and cancel three seats | 10 → 7 → 10, HTTP 201 and 200 |
+| Book and cancel five seats | 10 → 5 → 10, HTTP 201 and 200 |
+| Request six seats | HTTP 400, inventory stayed at 10 |
+| Request 2.5 seats | HTTP 400, inventory stayed at 10 |
+| Request three seats with two remaining | HTTP 409, inventory stayed at 2 |
