@@ -65,3 +65,9 @@ The attached PDF presented the simulation as a static illustration. I recreated 
 | Request six seats | HTTP 400, inventory stayed at 10 |
 | Request 2.5 seats | HTTP 400, inventory stayed at 10 |
 | Request three seats with two remaining | HTTP 409, inventory stayed at 2 |
+
+## v1.1 Session 4 local browser acceptance
+
+December 5, 2026 (Asia/Chita). The separate CHG-002 acceptance script ran against the production bundle served by Wrangler with a fresh local D1 and KV state. Chromium 153.0.8010.12 rendered the page at 390 px without horizontal overflow. Mixed-case search found the seeded concert. Booking three seats returned HTTP 201, cancellation returned 200, and repeating that cancellation returned 404. Direct read-only D1 checks showed 100 → 97 → 100 → 100 seats.
+
+Production browser verification remains pending. [Deployment report](deployment-report.md)
