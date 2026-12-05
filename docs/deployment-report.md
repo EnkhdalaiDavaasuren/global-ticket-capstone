@@ -4,6 +4,8 @@ December 5, 2026 (Asia/Chita) · Global Event Ticket Reservation System · `feat
 
 The owner approved the Session 4 documents in conversation. [PR #1](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/pull/1) was open and blocked on independent review. Its previously published head `59be75d0372fde7b40cf2f5fe1609334e5c3d7cd` passed [GitHub Actions run 46828110278](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/actions/runs/46828110278). That run establishes the result for that revision.
 
+The Session 4 implementation commit `47df3b428492496d136c64b6c87d24689f33b163` passed [GitHub Actions run 47492347696](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/actions/runs/47492347696). The production job was skipped on the PR event. The separate [CHG-002 draft PR](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/pull/3) implements the browser test proposed in Lab 0.
+
 ## Build and local tests
 
 `npm ci` installed the locked dependencies. Node 22.23.5 and Wrangler 4.166.0 were used for verification. `npm run typecheck` and `npm run build` succeeded. The generated `public/assets/app.js` is 230,493 bytes.
@@ -18,6 +20,8 @@ The owner approved the Session 4 documents in conversation. [PR #1](https://gith
 | `npm run test:security` | 2 passed |
 
 The default local Wrangler state produced an internal error. Applying `npm run db:local` with a fresh temporary persistence directory applied 0001 and 0002 successfully, then `npm run db:seed:local` and `npm run kv:seed:local` populated the test data. The local HTTP suites used this isolated Worker. Earlier local evidence records the migration of a pre-existing synthetic v1.0 row. [Legacy-row evidence](../evidence/tests/lab-2-v1.1-local.md)
+
+All six `npm run smoke` assertions passed through a temporary fetch adapter that routed a synthetic HTTPS origin to the local Worker. The adapter exercised status, response type and body checks against real local responses. End-to-end production HTTPS, routing and bindings remain unverified. [Local Chromium result](browser-test-report.md#v11-session-4-local-browser-acceptance)
 
 ## Production verification
 
