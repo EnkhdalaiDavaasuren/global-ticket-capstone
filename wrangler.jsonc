@@ -13,13 +13,13 @@
     {
       "binding": "DB",
       "database_name": "ticket-db",
-      "database_id": "00000000000000000000000000000000"
+      "database_id": "9fee7a5b-7631-4e81-95c6-51d347a1982d"
     }
   ],
   "kv_namespaces": [
     {
       "binding": "APP_KV",
-      "id": "00000000000000000000000000000000"
+      "id": "9e3b5cc814cc44ca97fb2889bcf53aa8"
     }
   ],
   "observability": {

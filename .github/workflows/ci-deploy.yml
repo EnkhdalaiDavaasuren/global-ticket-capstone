@@ -23,12 +23,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
-      # With an instructor-generated lockfile this uses npm ci.
-      # If absent, initial bootstrap uses npm install; commit the resulting lockfile before release.
-      - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
       - run: npm run typecheck
       - run: npm run build
       - run: npm run test:unit
@@ -61,6 +58,9 @@ jobs:
     needs: ci
     runs-on: ubuntu-latest
     environment: production # Configure required reviewers in GitHub Settings before enabling this job.
+    concurrency:
+      group: ticket-production
+      cancel-in-progress: false
     permissions:
       contents: read
     env:
@@ -72,11 +72,39 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
+          cache: npm
       - name: Install locked release dependencies
-        run: npm ci # Instructor must commit package-lock.json before any production release.
+        run: npm ci
       - run: npm run typecheck
       - run: npm run build
+      - name: Validate production configuration
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
+          const db = config.d1_databases.find(({ binding }) => binding === 'DB');
+          const kv = config.kv_namespaces.find(({ binding }) => binding === 'APP_KV');
+          const url = new URL(process.env.BASE_URL);
+          if (url.protocol !== 'https:' || url.href !== url.origin + '/' ||
+              /localhost|127\.0\.0\.1/.test(url.hostname) ||
+              !process.env.CLOUDFLARE_API_TOKEN || !process.env.CLOUDFLARE_ACCOUNT_ID ||
+              !db?.database_id || /^0+$/.test(db.database_id) ||
+              !kv?.id || /^0+$/.test(kv.id)) {
+            throw new Error('Production URL, Cloudflare credentials, or resource bindings are missing.');
+          }
+          JS
+      - name: Record pre-migration D1 bookmark
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          npx wrangler d1 time-travel info ticket-db --json > "$RUNNER_TEMP/d1-bookmark.json"
+          node -e 'const { bookmark } = require(process.argv[1]); if (typeof bookmark !== "string" || !bookmark.trim()) process.exit(1);' "$RUNNER_TEMP/d1-bookmark.json"
+      - name: Preserve the recovery point before migrating
+        uses: actions/upload-artifact@v4
+        with:
+          name: d1-bookmark-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/d1-bookmark.json
+          if-no-files-found: error
       - name: Apply reviewed remote migrations (requires GitHub protected environment)
         run: npm run db:remote
       - name: Deploy Worker + production React assets
