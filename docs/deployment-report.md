@@ -34,4 +34,14 @@ All six `npm run smoke` assertions passed through a temporary fetch adapter that
 | Worker version, production URL and runtime secret | Unavailable. The runtime secret listing reported that the named Worker does not exist. |
 | Production smoke and browser | Pending an actual deployment. All production verification is GET-only. |
 
-No production migration, deployment, seed, or reservation mutation occurred. The production release requires independent PR review, a verified protected GitHub environment, and confirmed capstone Cloudflare resources. For a first deployment, provision dedicated D1 and KV resources and establish the baseline separately. If a v1.0 deployment exists elsewhere, verify its actual bindings and a legacy reservation privately before migration. [Recovery plan](rollback-plan.md)
+No production migration, deployment, seed, or reservation mutation occurred during initial Session 4 verification. [Recovery plan](rollback-plan.md)
+
+## First deployment preparation
+
+The project owner confirmed a first deployment in the connected Cloudflare account. Wrangler created the empty D1 database `ticket-db` and KV namespace `global-ticket-capstone-app-kv`. The [Wrangler configuration](../wrangler.jsonc) binds them as `DB` and `APP_KV`.
+
+`npm run typecheck`, `npm run build`, and `npx wrangler deploy --dry-run` passed with the new bindings. The new database returned a Time Travel bookmark during the setup check. The release job must capture a fresh bookmark immediately before migration. Wrangler's remote migration listing initialized its tracking table and listed both application migrations as pending. A read-only KV listing confirmed zero keys. No application migration or seed ran.
+
+There is no existing production v1.0 reservation to verify in the new database. Retain the local legacy-row scenario as evidence of migration compatibility. The production workflow still needs a verified pre-migration bookmark, the two reviewed migrations, and approved initial D1/KV data for the first release. The runtime secret, deployment URL, production browser checks and smoke results remain pending.
+
+At the start of first-deployment setup, [PR #1](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/pull/1) still required independent review and the GitHub production environment was unavailable. [CI passed for the revision that included CHG-002](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/actions/runs/47493057489).
