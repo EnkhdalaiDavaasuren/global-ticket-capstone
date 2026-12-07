@@ -15,5 +15,6 @@
     "./**/*.tsx",
     "../scripts/**/*.ts",
     "../vitest.config.ts"
-  ]
+  ],
+  "exclude": ["unit/worker-observability.test.ts"]
 }

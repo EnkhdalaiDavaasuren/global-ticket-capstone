@@ -2,32 +2,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
-  ApiError, cancelReservation, createReservation,
+  cancelReservation, createReservation,
   getAnnouncement, getEvents,
 } from './api';
 import type { EventView, ReservationReceipt } from './api';
 import { filterEvents } from './search';
+import { friendlyError } from './errors';
 
 const MAX_SEATS = 5;
 
 type Status = { message: string; error: boolean };
-
-type Action = 'load' | 'reserve' | 'cancel';
-
-function friendlyError(error: unknown, action: Action): string {
-  if (error instanceof ApiError) {
-    if (error.status === 409) return 'Not enough seats are available.';
-    if (error.status === 400) return 'Invalid reservation input.';
-    if (error.status === 404) {
-      return action === 'reserve'
-        ? 'That event no longer exists; refresh the list.'
-        : 'Reservation not found or code invalid.';
-    }
-    if (error.status >= 500) return 'Server error; try again later.';
-    return `Request failed (HTTP ${error.status}).`;
-  }
-  return error instanceof Error ? error.message : 'Network or unexpected error.';
-}
 
 export function App() {
   // React state holds UI values, never authoritative D1 inventory.
@@ -128,6 +112,7 @@ export function App() {
     setStatus({ message: 'Cancelling reservation...', error: false });
     try {
       await cancelReservation(id, code);
+      setCancelId('');
       setCancelToken(''); // remove secret after successful use
       setReceipt(null);  // remove the previously revealed secret
       setStatus({

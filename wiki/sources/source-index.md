@@ -1,5 +1,7 @@
 # Wiki provenance index
 
+- Session 5 sources: December 7 assignment PDF supplied outside the repository, [CHG-003](../../docs/change-request-CHG-003.md), [incident](../../docs/incident-report.md), and [Review 6 portfolio](../../docs/review-6-submission.md).
+
 - Authoritative specs: `../../specs/`
 - Engineering records: `../../docs/`
 - Actual source and tests: `../../src/`, `../../client/`, `../../tests/`

@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../../client/App';
-import { ApiError, cancelReservation, createReservation, getAnnouncement, getEvents } from '../../client/api';
+import {
+  ApiError, UnreadableReservationReceipt, cancelReservation, createReservation, getAnnouncement, getEvents,
+} from '../../client/api';
 import type { EventView } from '../../client/api';
 import { filterEvents } from '../../client/search';
 
@@ -56,15 +58,17 @@ describe('v1.1 React browser', () => {
     await waitFor(() => expect(cancelReservation).toHaveBeenCalledWith('r-1', 'private'));
     await waitFor(() => expect(screen.queryByLabelText('Reservation confirmation')).toBeNull());
     expect(vi.mocked(getEvents).mock.calls.length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByLabelText<HTMLInputElement>('Reservation ID').value).toBe('');
+    expect(screen.getByLabelText<HTMLInputElement>('Private cancellation code').value).toBe('');
   });
-  it('rejects quantity 6', async () => {
+  it.each(['0', '6', '2.5'])('rejects quantity %s', async (quantity) => {
     const u = userEvent.setup(); render(<App />);
     await u.click(await screen.findByRole('button', { name: /Concert/ }));
     await u.type(screen.getByLabelText('Email'), 'student@example.com');
     await u.clear(screen.getByLabelText(/Number of seats/));
-    await u.type(screen.getByLabelText(/Number of seats/), '6');
-    // Browser-native min/max constraints may prevent submit before the handler runs.
-    expect((screen.getByLabelText(/Number of seats/) as HTMLInputElement).validity.rangeOverflow).toBe(true);
+    await u.type(screen.getByLabelText(/Number of seats/), quantity);
+    expect(screen.getByLabelText<HTMLInputElement>(/Number of seats/).validity.valid).toBe(false);
+    await u.click(screen.getByRole('button', { name: /^Reserve$/ }));
     expect(createReservation).not.toHaveBeenCalled();
   });
   it('shows 409 without inventing a successful booking', async () => {
@@ -75,5 +79,43 @@ describe('v1.1 React browser', () => {
     await u.click(screen.getByRole('button', { name: /^Reserve$/ }));
     expect(await screen.findByText('Not enough seats are available.')).toBeTruthy();
     expect(screen.queryByLabelText('Reservation confirmation')).toBeNull();
+  });
+
+  it('shows an empty result and rejects invalid email', async () => {
+    const u = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('button', { name: /Concert/ });
+    const search = screen.getByRole('searchbox');
+    await u.tab();
+    expect(document.activeElement).toBe(search);
+    await u.type(search, 'nonexistent');
+    expect(screen.getByText('No matching events.')).toBeTruthy();
+    await u.clear(search);
+    await u.click(screen.getByRole('button', { name: /Concert/ }));
+    await u.type(screen.getByLabelText('Email'), 'invalid');
+    await u.click(screen.getByRole('button', { name: /^Reserve$/ }));
+    expect(createReservation).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [new TypeError('private transport diagnostic'), 'Contact support before booking again.'],
+    [new UnreadableReservationReceipt(), 'Reservation created, but the receipt is unreadable.'],
+    [new ApiError(500, 'private server diagnostic', '6dc55b3d-eeee-4000-8000-7f1c6672db69'),
+      'Request ID: 6dc55b3d-eeee-4000-8000-7f1c6672db69.'],
+  ])('disables submissions while pending and gives safe failure feedback', async (error, feedback) => {
+    let fail!: (reason: Error) => void;
+    vi.mocked(createReservation).mockReturnValue(new Promise((_, reject) => { fail = reject; }));
+    const u = userEvent.setup();
+    render(<App />);
+    await u.click(await screen.findByRole('button', { name: /Concert/ }));
+    await u.type(screen.getByLabelText('Email'), 'student@example.invalid');
+    await u.click(screen.getByRole('button', { name: /^Reserve$/ }));
+    const buttons = screen.getAllByRole<HTMLButtonElement>('button', { name: 'Working...' });
+    expect(buttons).toHaveLength(2);
+    expect(buttons.every(button => button.disabled)).toBe(true);
+    fail(error);
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain(feedback));
+    expect(screen.getByRole('status').textContent).not.toContain('private');
+    expect(createReservation).toHaveBeenCalledTimes(1);
   });
 });

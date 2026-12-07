@@ -10,6 +10,7 @@
   },
   "include": [
     "src/**/*.ts",
+    "tests/unit/worker-observability.test.ts",
     "worker-configuration.d.ts"
   ]
 }
