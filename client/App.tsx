@@ -10,6 +10,19 @@ import { filterEvents } from './search';
 import { friendlyError } from './errors';
 
 const MAX_SEATS = 5;
+const eventDate = new Intl.DateTimeFormat('en', {
+  month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+});
+const eventTime = new Intl.DateTimeFormat('en', {
+  hour: 'numeric', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short',
+});
+
+function formatEventStart(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  const day = eventDate.format(date);
+  return value.includes('T') ? `${day} · ${eventTime.format(date)}` : day;
+}
 
 type Status = { message: string; error: boolean };
 
@@ -135,92 +148,107 @@ export function App() {
   }
 
   return (
-    <main className="container">
-      <header>
-        <h1>Global Event Tickets</h1>
-        <p>Find an event, reserve seats, and cancel securely.</p>
-        <p aria-label="Announcement">
-          {announcement ?? 'Welcome to Global Event Tickets.'}
-        </p>
-      </header>
-
-      <section aria-labelledby="find-title">
-        <h2 id="find-title">Find an event</h2>
-        <label htmlFor="event-search">Search events by title</label>
-        <input
-          id="event-search" type="search" autoComplete="off"
-          placeholder="e.g. concert" value={search}
-          onChange={e => setSearch(e.target.value)}
-        />
-        <div aria-label="Matching events">
-          {loading ? <p>Loading events...</p> :
-            visibleEvents.length === 0 ? <p>No matching events.</p> :
-            visibleEvents.map(event => (
-              <button
-                key={event.id} type="button" className="event-button"
-                aria-pressed={selectedId === event.id}
-                disabled={event.remainingSeats <= 0 || busy}
-                onClick={() => setSelectedId(event.id)}
-              >
-                {event.title} | {event.startsAt} | {event.remainingSeats} seats left
-              </button>
-            ))}
+    <>
+      <header className="site-header">
+        <div className="container wordmark">
+          <span className="ticket-mark" aria-hidden="true" />
+          Global Event Tickets
         </div>
-        <p aria-live="polite">
-          {selectedEvent ? `Selected: ${selectedEvent.title}` : 'No event selected.'}
-        </p>
-      </section>
+      </header>
+      <main className="container">
+        <div className="hero">
+          <h1>Global Event<br className="hero-break" /> Tickets</h1>
+          <p>Find your next event and book up to five seats together.</p>
+        </div>
+        {announcement && <p className="announcement" aria-label="Announcement">{announcement}</p>}
+        <div className="booking-layout">
+          <section className="events-panel" aria-labelledby="find-title">
+            <h2 id="find-title">Find an event</h2>
+            <label htmlFor="event-search">Search events by title</label>
+            <input
+              id="event-search" type="search" autoComplete="off"
+              placeholder="e.g. concert" value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+            <div className="event-list" aria-label="Matching events">
+              {loading ? <p className="event-message">Loading events...</p> :
+                visibleEvents.length === 0 ? <p className="event-message">No matching events.</p> :
+                visibleEvents.map(event => (
+                  <button
+                    key={event.id} type="button" className="event-button"
+                    aria-pressed={selectedId === event.id}
+                    disabled={event.remainingSeats <= 0 || busy}
+                    onClick={() => setSelectedId(event.id)}
+                  >
+                    <span className="event-copy">
+                      <strong>{event.title}</strong>
+                      <time dateTime={event.startsAt}>{formatEventStart(event.startsAt)}</time>
+                    </span>
+                    <span className="availability">
+                      {event.remainingSeats > 0 ? `${event.remainingSeats} seats left` : 'Sold out'}
+                    </span>
+                  </button>
+                ))}
+            </div>
+          </section>
 
-      <section aria-labelledby="reserve-title">
-        <h2 id="reserve-title">Reserve seats</h2>
-        <form onSubmit={handleReserve}>
-          <label htmlFor="email">Email</label>
-          <input
-            id="email" type="email" autoComplete="email" required
-            value={email} onChange={e => setEmail(e.target.value)}
-          />
-          <label htmlFor="seat-count">Number of seats (1–{MAX_SEATS})</label>
-          <input
-            id="seat-count" type="number" min={1} max={MAX_SEATS}
-            step={1} required value={seatCount}
-            onChange={e => setSeatCount(e.target.value)}
-          />
-          <button type="submit" disabled={busy || !selectedEvent}>
-            {busy ? 'Working...' : 'Reserve'}
-          </button>
-        </form>
-        {receipt && (
-          <p className="private-code" aria-label="Reservation confirmation">
-            Reserved {receipt.seatCount} seat(s). ID: {receipt.reservationId}.
-            {' '}Your private cancellation code: {receipt.cancelToken}.
-            {' '}Keep it safe and redact screenshots.
-          </p>
-        )}
-      </section>
+          <div className="booking-sidebar">
+            <section className="panel" aria-labelledby="reserve-title">
+              <h2 id="reserve-title">Reserve seats</h2>
+              <p className="selection" aria-live="polite">
+                {selectedEvent ? `Selected: ${selectedEvent.title}` : 'Choose an event to get started.'}
+              </p>
+              <form onSubmit={handleReserve}>
+                <label htmlFor="email">Email</label>
+                <input
+                  id="email" type="email" autoComplete="email" required
+                  value={email} onChange={e => setEmail(e.target.value)}
+                />
+                <label htmlFor="seat-count">Number of seats (1–{MAX_SEATS})</label>
+                <input
+                  id="seat-count" type="number" min={1} max={MAX_SEATS}
+                  step={1} required value={seatCount}
+                  onChange={e => setSeatCount(e.target.value)}
+                />
+                <button type="submit" disabled={busy || !selectedEvent}>
+                  {busy ? 'Working...' : 'Reserve'}
+                </button>
+              </form>
+              {receipt && (
+                <p className="private-code" aria-label="Reservation confirmation">
+                  Reserved {receipt.seatCount} seat(s). ID: {receipt.reservationId}.
+                  {' '}Your private cancellation code: {receipt.cancelToken}.
+                  {' '}Keep it safe and redact screenshots.
+                </p>
+              )}
+            </section>
 
-      <section aria-labelledby="cancel-title">
-        <h2 id="cancel-title">Cancel a reservation</h2>
-        <form onSubmit={handleCancel}>
-          <label htmlFor="cancel-id">Reservation ID</label>
-          <input
-            id="cancel-id" required value={cancelId}
-            onChange={e => setCancelId(e.target.value)}
-          />
-          <label htmlFor="cancel-token">Private cancellation code</label>
-          <input
-            id="cancel-token" type="password" required autoComplete="off"
-            value={cancelToken} onChange={e => setCancelToken(e.target.value)}
-          />
-          <button type="submit" disabled={busy}>
-            {busy ? 'Working...' : 'Cancel reservation'}
-          </button>
-        </form>
-      </section>
+            <section className="panel cancellation" aria-labelledby="cancel-title">
+              <h2 id="cancel-title">Cancel a reservation</h2>
+              <form onSubmit={handleCancel}>
+                <label htmlFor="cancel-id">Reservation ID</label>
+                <input
+                  id="cancel-id" required value={cancelId}
+                  onChange={e => setCancelId(e.target.value)}
+                />
+                <label htmlFor="cancel-token">Private cancellation code</label>
+                <input
+                  id="cancel-token" type="password" required autoComplete="off"
+                  value={cancelToken} onChange={e => setCancelToken(e.target.value)}
+                />
+                <button type="submit" disabled={busy}>
+                  {busy ? 'Working...' : 'Cancel reservation'}
+                </button>
+              </form>
+            </section>
 
-      <p className="status" role="status" aria-live="polite"
-         data-kind={status.error ? 'error' : 'info'}>
-        {status.message}
-      </p>
-    </main>
+            <p className="status" role="status" aria-live="polite"
+               data-kind={status.error ? 'error' : 'info'}>
+              {status.message}
+            </p>
+          </div>
+        </div>
+      </main>
+    </>
   );
 }
