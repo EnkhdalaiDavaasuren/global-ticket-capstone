@@ -70,4 +70,12 @@ The attached PDF presented the simulation as a static illustration. I recreated 
 
 December 5, 2026 (Asia/Chita). The separate CHG-002 acceptance script ran against the production bundle served by Wrangler with a fresh local D1 and KV state. Chromium 153.0.8010.12 rendered the page at 390 px without horizontal overflow. Mixed-case search found the seeded concert. Booking three seats returned HTTP 201, cancellation returned 200, and repeating that cancellation returned 404. Direct read-only D1 checks showed 100 → 97 → 100 → 100 seats.
 
-Production browser verification remains pending. [Deployment report](deployment-report.md)
+The first production browser results are recorded in the deployment report. [Deployment report](deployment-report.md)
+
+## Session 5 browser verification
+
+On December 7, Chromium 153.0.8010.12 completed the isolated local journey at 390 px. Keyboard focus reached search and the matching event button. The browser showed an empty result for an unmatched title and safe feedback for an intercepted booking attempt. That intercepted request left D1 inventory at 100.
+
+A real booking returned 201 and inventory fell to 97. The cancellation returned 200 and restored inventory to 100. The receipt and both form fields cleared. Reusing the code returned 404 and inventory stayed at 100. The private code was absent from the URL, cookies and web storage. The viewport had no horizontal overflow. [Test record](../evidence/tests/session-5-local.md)
+
+The same Chromium build loaded the existing production deployment at 1280 px and 390 px. HTML, CSS, the React bundle, events and config returned 200. Search found the concert and showed the empty state for an unmatched title. Both viewports had no horizontal overflow or page errors. Browser requests were restricted to same-origin GETs. [Deployment preflight](deployment-report.md#session-5-release-preflight--december-7-2026)

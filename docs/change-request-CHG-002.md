@@ -2,7 +2,7 @@
 
 The owner approved the Session 4 documents on December 5, 2026 (Asia/Chita). This change implements the browser acceptance improvement proposed in [Lab 0](proposal.md).
 
-A real Chromium session searches for a seeded event, reserves three seats, cancels via the UI, and attempts the same cancellation again. The script checks HTTP status and authoritative inventory using read-only local D1 queries. It uses synthetic data and emits only the browser version, HTTP statuses and inventory counts. The separate PR requires CI and independent review.
+A real Chromium session searches for a seeded event, reserves three seats, cancels via the UI, and attempts the same cancellation again. The script checks HTTP status and authoritative inventory using read-only local D1 queries. It uses synthetic data and emits only the browser version, HTTP statuses and inventory counts. [Individual improvement PR #3](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/pull/3) is merged. Independent approval was not verified in this session.
 
 ## Run locally
 

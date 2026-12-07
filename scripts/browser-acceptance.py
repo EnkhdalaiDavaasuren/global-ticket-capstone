@@ -33,17 +33,31 @@ def verify(port: int, database: Path) -> None:
                        if route.request.url.startswith(origin + "/") else route.abort())
             page.goto(origin)
             expect(page.get_by_role("heading", name="Global Event Tickets")).to_be_visible()
-            page.get_by_role("searchbox").fill("  CoNcErT  ")
+            search = page.get_by_role("searchbox")
+            page.keyboard.press("Tab")
+            expect(search).to_be_focused()
+            search.fill("no-such-event")
+            expect(page.get_by_text("No matching events.")).to_be_visible()
+            search.fill("  CoNcErT  ")
             matches = page.get_by_label("Matching events").get_by_role("button")
             expect(matches).to_have_count(1)
             expect(matches).to_contain_text(f"{before} seats left")
-            matches.click()
+            page.keyboard.press("Tab")
+            expect(matches).to_be_focused()
+            page.keyboard.press("Enter")
             page.get_by_label("Email", exact=True).fill("acceptance@example.invalid")
             page.get_by_role("spinbutton").fill("3")
+            reserve_button = page.get_by_role("button", name="Reserve", exact=True)
+            booking_url = origin + "/api/reservations"
+            page.route(booking_url, lambda route: route.abort())
+            reserve_button.click()
+            expect(page.get_by_role("status")).to_contain_text("Contact support before booking again.")
+            assert inventory(database)[1] == before, "Aborted request changed D1 inventory."
+            page.unroute(booking_url)
 
             with page.expect_response(lambda response: response.url == origin + "/api/reservations"
                                       and response.request.method == "POST") as reservation:
-                page.get_by_role("button", name="Reserve", exact=True).click()
+                reserve_button.click()
             assert reservation.value.status == 201, "Expected reservation HTTP 201."
             expect(page.get_by_label("Reservation confirmation")).to_contain_text("Reserved 3")
             expect(matches).to_contain_text(f"{before - 3} seats left")
@@ -55,6 +69,11 @@ def verify(port: int, database: Path) -> None:
             cancel_button = page.get_by_role("button", name="Cancel reservation")
             reservation_id, code = id_field.input_value(), code_field.input_value()
             assert reservation_id and code, "Receipt did not populate the cancellation form."
+            assert page.evaluate(
+                """code => ![location.href, document.cookie, JSON.stringify(localStorage),
+                              JSON.stringify(sessionStorage)].some(value => value.includes(code))""",
+                code,
+            ), "The private code escaped the React session."
             cancel_url = f"{origin}/api/reservations/{reservation_id}/cancel"
             for expected_status in (200, 404):
                 with page.expect_response(lambda response: response.url == cancel_url
@@ -62,9 +81,13 @@ def verify(port: int, database: Path) -> None:
                     cancel_button.click()
                 assert cancellation.value.status == expected_status, "Unexpected cancellation status."
                 if expected_status == 200:
+                    expect(id_field).to_be_empty()
                     expect(code_field).to_be_empty()
                     expect(matches).to_contain_text(f"{before} seats left")
+                    id_field.fill(reservation_id)
                     code_field.fill(code)
+                else:
+                    expect(page.get_by_role("status")).to_contain_text("Reservation not found or code invalid.")
                 _, restored = inventory(database)
                 assert restored == before, "Cancellation left incorrect D1 inventory."
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Mobile overflow."

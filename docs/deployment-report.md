@@ -1,4 +1,4 @@
-# Deployment report · v1.1 · Release blocked
+# Deployment report · v1.1 · First deployment verified
 
 December 5, 2026 (Asia/Chita) · Global Event Ticket Reservation System · `feature/v1.1-group-reservation`
 
@@ -23,7 +23,7 @@ The default local Wrangler state produced an internal error. Applying `npm run d
 
 All six `npm run smoke` assertions passed through a temporary fetch adapter that routed a synthetic HTTPS origin to the local Worker. The adapter exercised status, response type and body checks against real local responses. End-to-end production HTTPS, routing and bindings remain unverified. [Local Chromium result](browser-test-report.md#v11-session-4-local-browser-acceptance)
 
-## Production verification
+## Initial production preflight
 
 | Item | Observed state |
 | --- | --- |
@@ -45,3 +45,22 @@ The project owner confirmed a first deployment in the connected Cloudflare accou
 There is no existing production v1.0 reservation to verify in the new database. Retain the local legacy-row scenario as evidence of migration compatibility. The production workflow still needs a verified pre-migration bookmark, the two reviewed migrations, and approved initial D1/KV data for the first release. The runtime secret, deployment URL, production browser checks and smoke results remain pending.
 
 At the start of first-deployment setup, [PR #1](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/pull/1) still required independent review and the GitHub production environment was unavailable. [CI passed for the revision that included CHG-002](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/actions/runs/47493057489).
+
+## First production release result
+
+| Item | Observed result |
+| --- | --- |
+| Release path | Manual Cloudflare deployment by the repository owner on December 5, 2026 (Asia/Chita). No protected CD run or independent PR review was recorded. |
+| GitHub | PR #1 merged at `fed8666fd76c40bd611730666656597b06d86f5d`. [Main CI passed](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/actions/runs/47493793538). The deployed artifact's exact Git SHA was not captured. |
+| Worker | [Production website](https://global-ticket-capstone.js123456.workers.dev). Wrangler listed `e3fc239b-ca8d-4fbd-8e04-47a0c1c3f5ce` at 100% on the latest deployment. |
+| Initial production smoke | Five passed. `GET /api/events` returned 500, and a read-only schema query confirmed the application tables were absent. |
+| D1 and KV | After the owner applied migrations and seeds, read-only queries confirmed both migration records, two events, and the `config` and `announcement` KV keys. There was no pre-existing production v1.0 reservation. The bookmark retained for the actual migration was not independently verified. |
+| Runtime secret | Wrangler listed the `ADMIN_TOKEN` name. |
+| Final production smoke | `npm run smoke` passed all six GET checks for health, events, config, HTML, CSS and JavaScript. |
+| Production browser | Chromium 153.0.8010.12 rendered React and filtered event titles at 1280 px and 390 px. The HTML, JS, CSS, events and config requests returned 200 on the same origin, with no console errors or horizontal overflow. [Desktop search](../evidence/browser/production-search.png) · [Mobile search](../evidence/browser/production-mobile.png) |
+
+Production verification used GET requests only. The initial events failure demonstrates why the D1 schema and initial data should be ready before the first Worker deployment.
+
+## Session 5 release preflight · December 7, 2026
+
+`npm run smoke` passed all six read-only tests against the existing HTTPS deployment. The production artifact's exact source SHA remains unverified. GitHub reports PR #1 and PR #3 merged, with main at `fed8666fd76c40bd611730666656597b06d86f5d` at preflight. The production environment lookup returned HTTP 404 and the remote did not list a `v1.1.0` tag. The observed smoke applies to the existing deployment. CHG-003 remains a separate release candidate pending the protected release checks.

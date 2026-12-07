@@ -19,11 +19,13 @@ export interface ReservationReceipt {
 }
 
 export class ApiError extends Error {
-  constructor(readonly status: number, message: string) {
+  constructor(readonly status: number, message: string, readonly requestId?: string) {
     super(message);
     this.name = 'ApiError';
   }
 }
+
+export class UnreadableReservationReceipt extends Error {}
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(path, {
@@ -42,7 +44,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       ? body as Record<string, unknown> : null;
     const message = typeof obj?.error === 'string'
       ? obj.error : `HTTP ${response.status}`;
-    throw new ApiError(response.status, message);
+    const requestId = response.headers.get('X-Request-ID');
+    throw new ApiError(response.status, message,
+      requestId && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(requestId)
+        ? requestId : undefined);
   }
   return body as T; // Follow with runtime/contract checks.
 }
@@ -81,13 +86,13 @@ export async function createReservation(
     body: JSON.stringify(input),
   });
   if (!receipt || typeof receipt !== 'object') {
-    throw new Error('Unexpected reservation response.');
+    throw new UnreadableReservationReceipt();
   }
   const r = receipt as Record<string, unknown>;
   // The server has already created the reservation (HTTP 201). Throw only if the
   // customer could not cancel it: the ID and the code are the essential fields.
   if (typeof r.reservationId !== 'string' || typeof r.cancelToken !== 'string') {
-    throw new Error('Reservation created, but the receipt is unreadable. Contact support.');
+    throw new UnreadableReservationReceipt();
   }
   // The approved contract returns seatCount in v1.0 (always 1) and in v1.1.
   // If it is missing, show the requested quantity rather than discarding the

@@ -22,3 +22,5 @@ HAVING stored <> expected;
 ## D1 recovery
 
 Verify the pre-migration Time Travel bookmark and identify reservations written after it. Preserve and reconcile those reservations before any explicitly approved restore. Worker rollback and a database restore have separate approval and verification steps. Reproduce the corrective behavior locally, then run GET-only production smoke and browser checks after an approved deployment.
+
+The first production deployment record has no independently verified bookmark for its actual migration. For a future approved release, capture a fresh bookmark immediately before applying reviewed migrations, retain it with the protected workflow run, and record the serving Worker version and source SHA. The Session 5 patch has no new schema migration. Keep a compatible v1.1 Worker as the recovery target if group reservations exist. [Deployment record](deployment-report.md)

@@ -11,7 +11,7 @@ This Wiki is a **derived** project Second Brain, not a substitute for approved `
 - [[release-history]]
 - [[sources/source-index]]
 
-Current state is **v1.1 pending independent review**. Chrome and local D1 agreed on inventory of 100 → 97 → 100 for a three-seat booking and cancellation. All six test projects passed and GitHub CI passed. [PR #1](https://github.com/EnkhdalaiDavaasuren/global-ticket-capstone/pull/1)
+The existing v1.1 deployment passed the December 7 read-only smoke. The Session 5 candidate passed 35 local tests and the Chromium booking and cancellation journey. Protected deployment and release verification remain pending. [Session 5 test record](../evidence/tests/session-5-local.md) · [Review 6](../docs/review-6-submission.md)
 
 - [Engineering constitution](../.specify/memory/constitution.md)
 - [v1.0 specification](../specs/001-v1-baseline/spec.md)

@@ -11,6 +11,7 @@ const json = (payload: unknown, status = 200): Response => new Response(JSON.str
   headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff' },
 });
+
 const fail = (message: string, status: number): Response => json({ error: message }, status);
 const object = (value: unknown): Record<string, unknown> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new RangeError('Expected JSON object');
@@ -79,7 +80,8 @@ async function route(request: Request, env: AppEnv): Promise<Response> {
 
 export default {
   async fetch(request: Request, env: AppEnv): Promise<Response> {
-    const started = Date.now();
+    const started = performance.now();
+    const requestId = crypto.randomUUID();
     const pathname = new URL(request.url).pathname;
     let response: Response;
     try {
@@ -88,12 +90,11 @@ export default {
       if (error instanceof RangeError || error instanceof SyntaxError) {
         response = fail(error.message, 400);
       } else {
-        // Never emit raw exceptions or request body data to a customer or log.
-        console.error(JSON.stringify({ kind: 'internal_error', route: pathname, timestamp: new Date().toISOString() }));
         response = fail('Internal server error', 500);
       }
     }
-    logRequest(request.method, pathname, response.status, Date.now() - started);
+    response.headers.set('X-Request-ID', requestId);
+    logRequest(requestId, request.method, pathname, response.status, performance.now() - started);
     return response;
   },
 } satisfies ExportedHandler<AppEnv>;
